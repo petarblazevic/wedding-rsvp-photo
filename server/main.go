@@ -17,6 +17,8 @@ import (
 
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"golang.org/x/net/http2"
+	"golang.org/x/net/http2/h2c"
 
 	"github.com/petar/rsvp_wedding_page/server/auth"
 	"github.com/petar/rsvp_wedding_page/server/drive"
@@ -141,7 +143,13 @@ func main() {
 
 	addr := ":" + cfg.Port
 	slog.Info("server listening", "addr", addr)
-	if err := r.Run(addr); err != nil {
+	// Cloud Run is deployed with --use-http2, so it forwards HTTP/2 cleartext
+	// (h2c) to the container. Wrap the gin handler in an h2c handler so the
+	// server accepts both HTTP/1.1 and h2c — without this, Cloud Run resets
+	// every request with "upstream ... protocol error". h2c also lets photo
+	// uploads stream past Cloud Run's 32 MiB HTTP/1 request limit (cap: 50 MiB).
+	srv := &http.Server{Addr: addr, Handler: h2c.NewHandler(r, &http2.Server{})}
+	if err := srv.ListenAndServe(); err != nil {
 		slog.Error("server exited", "err", err)
 		os.Exit(1)
 	}
