@@ -1,0 +1,31 @@
+node_modules/
+dist/
+# Track I / FA3: SPA dist is copied into server/staticfs/dist/ at Docker
+# build time. The placeholder index.html + .gitkeep are tracked so a fresh
+# checkout still builds; everything else generated under dist/ is ignored.
+# The embed source (staticfs/embed.go) lives one level above the embedded
+# tree and is tracked normally.
+server/staticfs/dist/*
+!server/staticfs/dist/.gitkeep
+!server/staticfs/dist/index.html
+.env
+.env.*
+!.env.example
+service-account.json
+*.local
+.DS_Store
+.vscode/
+.idea/
+
+# build artifacts
+web/dist/
+server/server
+server/server.exe
+*.test
+
+# PDF extraction scratch (kept locally, not in repo)
+web/src/assets/extracted/
+
+.claude
+CLAUDE.md
+PROGRESS.md

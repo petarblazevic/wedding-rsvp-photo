@@ -1,0 +1,46 @@
+# Local production-like run: builds the same multi-stage image Cloud Run
+# uses (SPA + Go binary embedded), serves both on http://localhost:8080.
+#
+# Quick start:
+#   cp .env.example .env       # then fill the FILL ME values
+#   docker compose up --build  # first run, or after .env / source changes
+#   open http://localhost:8080
+#
+# Notes:
+# - All runtime env vars come from .env (compose loads it automatically).
+# - VITE_* values are passed as build args so the SPA bundle has them inlined.
+#   Rerun `docker compose build` whenever those change.
+# - GOOGLE_APPLICATION_CREDENTIALS_JSON holds the raw service-account JSON;
+#   easiest way to set it in .env is:
+#     GOOGLE_APPLICATION_CREDENTIALS_JSON='<paste-single-line-JSON-here>'
+#   or shell-expand at start:  GOOGLE_APPLICATION_CREDENTIALS_JSON="$(cat sa.json)"
+#   and then `docker compose --env-file .env up`.
+#
+# Useful commands:
+#   docker compose up                # foreground, see logs
+#   docker compose up -d             # detached
+#   docker compose logs -f app       # follow logs
+#   docker compose down              # stop and clean up
+#   docker compose build --no-cache  # full rebuild after dependency bumps
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
+        VITE_API_BASE: ${VITE_API_BASE:-}
+    image: rsvp-wedding:local
+    container_name: rsvp-wedding
+    env_file:
+      - .env
+    ports:
+      - "${PORT:-8080}:8080"
+    restart: unless-stopped
+    healthcheck:
+      # distroless has no shell; use the wget-binary trick? no — distroless has
+      # no wget either. The simplest healthcheck is none + rely on the Go
+      # process's own logs. If you want one, switch the runtime image to
+      # gcr.io/distroless/static-debian12:debug-nonroot and use [/busybox/wget].
+      disable: true

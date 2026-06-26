@@ -1,0 +1,12 @@
+**/node_modules
+web/dist
+server/server
+server/static/*
+!server/static/.gitkeep
+!server/static/embed.go
+!server/static/index.html
+.env
+.env.*
+*.local
+.DS_Store
+.git

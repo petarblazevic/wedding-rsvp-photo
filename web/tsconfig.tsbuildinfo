@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/auth.ts","./src/dates.ts","./src/i18n.ts","./src/main.tsx","./src/uploadqueue.ts","./src/components/cover.tsx","./src/components/guestlist.tsx","./src/components/invitation.tsx","./src/components/photoupload.tsx","./src/components/rsvpform.tsx","./src/components/signinbutton.tsx","./vite-env.d.ts"],"version":"5.9.3"}
